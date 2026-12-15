@@ -1,0 +1,12 @@
+source 'https://rubygems.org'
+ruby '>= 3.3'
+gem 'sinatra', '~> 4.0'
+gem 'puma', '~> 6.0'
+gem 'rackup'
+gem 'sequel', '~> 5.0'
+gem 'sqlite3', '>= 1.7', '< 3'
+gem 'bcrypt', '~> 3.1'
+gem 'rake'
+gem 'minitest'
+gem 'rack-test'
+# Opcional: gem 'mail' para relay Mailpit

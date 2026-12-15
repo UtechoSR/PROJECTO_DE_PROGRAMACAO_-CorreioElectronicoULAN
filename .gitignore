@@ -1,0 +1,5 @@
+.bundle/
+.env
+db/*.sqlite3
+!db/.keep
+coverage/
