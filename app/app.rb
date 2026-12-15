@@ -30,6 +30,7 @@ class CorreioULAN < Sinatra::Base
   set :session_secret, CorreioSettings::SESSION_SECRET
   set :host_authorization, permitted_hosts: [
     'localhost',
+    '.trycloudflare.com',
     IPAddr.new('127.0.0.0/8'),
     IPAddr.new('10.0.0.0/8'),
     IPAddr.new('172.16.0.0/12'),
@@ -43,7 +44,10 @@ class CorreioULAN < Sinatra::Base
   helpers AuthHelpers
   before { headers 'X-Content-Type-Options' => 'nosniff', 'X-Frame-Options' => 'DENY', 'Referrer-Policy' => 'same-origin' }
   before do
-    public_path = %w[/ /login /register].include?(request.path_info)
+    if !CorreioSettings::DEMO_ACCESS_CODE.empty? && !session[:demo_access] && request.path_info != '/demo-access'
+      redirect '/demo-access'
+    end
+    public_path = %w[/ /login /register /demo-access].include?(request.path_info)
     require_login! unless public_path
     if %w[POST PUT PATCH DELETE].include?(request.request_method) && request.path_info != '/login'
       verify_csrf!
@@ -51,28 +55,45 @@ class CorreioULAN < Sinatra::Base
   end
 
   get('/') { redirect current_user ? '/mailbox' : '/login' }
+  get '/demo-access' do
+    redirect '/login' if CorreioSettings::DEMO_ACCESS_CODE.empty?
+    @error = nil
+    erb :demo_access
+  end
+  post '/demo-access' do
+    redirect '/login' if CorreioSettings::DEMO_ACCESS_CODE.empty?
+    supplied = params[:access_code].to_s
+    expected = CorreioSettings::DEMO_ACCESS_CODE
+    if supplied.bytesize == expected.bytesize && Rack::Utils.secure_compare(supplied, expected)
+      session.clear
+      session[:demo_access] = true
+      session[:csrf] = SecureRandom.hex(32)
+      redirect '/login'
+    else
+      @error = 'Código de demonstração incorrecto.'
+      erb :demo_access
+    end
+  end
   get '/login' do
     redirect '/mailbox' if current_user&.active
-    session.clear if session[:account_id]
+    preserve_demo_session! if session[:account_id]
     erb :login, layout: :layout
   end
   post '/login' do
     verify_csrf!
     account = Account.by_address(params[:address])
     if account&.active && BCrypt::Password.new(account.password_hash) == params[:password].to_s
-      session.clear
-      session[:account_id] = account.id
-      session[:csrf] = SecureRandom.hex(32)
+      establish_session!(account.id)
       redirect '/mailbox'
     else
-      session.clear
+      preserve_demo_session!
       @error = 'Endereço ou palavra-passe incorrectos, ou conta inactiva.'
       erb :login
     end
   end
   get '/register' do
     redirect '/mailbox' if current_user&.active
-    session.clear if session[:account_id]
+    preserve_demo_session! if session[:account_id]
     @name = params[:name].to_s
     @local = params[:local].to_s
     erb :register
@@ -104,9 +125,7 @@ class CorreioULAN < Sinatra::Base
           password_hash: BCrypt::Password.create(password),
           active: true
         )
-        session.clear
-        session[:account_id] = account.id
-        session[:csrf] = SecureRandom.hex(32)
+        establish_session!(account.id)
         redirect '/mailbox'
       end
     end
@@ -259,6 +278,18 @@ class CorreioULAN < Sinatra::Base
     existing_ids = Account.where(id: ids).select_map(:id)
     DB[:memberships].where(mailing_list_id: list.id).delete
     existing_ids.each { |id| DB[:memberships].insert(mailing_list_id: list.id, account_id: id) }
+  end
+
+  def preserve_demo_session!
+    demo_access = session[:demo_access]
+    session.clear
+    session[:demo_access] = true if demo_access && !CorreioSettings::DEMO_ACCESS_CODE.empty?
+    session[:csrf] = SecureRandom.hex(32)
+  end
+
+  def establish_session!(account_id)
+    preserve_demo_session!
+    session[:account_id] = account_id
   end
 
   not_found { erb :error, locals: { message: 'A página pedida não existe.' } }

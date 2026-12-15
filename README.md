@@ -22,14 +22,26 @@ Abre no computador o endereço `http://127.0.0.1:9292`. O terminal também mostr
 
 Novos utilizadores podem seleccionar **Criar conta** no login. O registo público cria sempre uma conta de Aluno (`@alunos.ulan.ao`), pede uma palavra-passe com pelo menos 8 caracteres e inicia a sessão após o cadastro. A Secretaria e a Direcção continuam a gerir contas e listas no painel **Administração**.
 
+### Demonstração temporária pela Internet
+
+Para permitir que alguém fora da tua rede veja a aplicação, executa:
+
+```sh
+./scripts/start-internet-demo.sh
+```
+
+O script descarrega o `cloudflared` oficial se ainda não estiver instalado, inicia uma cópia privada da aplicação em `127.0.0.1:9293` e cria um túnel temporário HTTPS. Não é preciso abrir portas no router nem alterar a firewall. Copia do terminal o endereço `https://…trycloudflare.com` e o código de acesso aleatório; envia ambos ao colega e ao professor, de preferência por canais separados. Eles introduzem o código antes de verem o login e usarem as contas demonstrativas ou criarem uma conta.
+
+Mantém o terminal e o computador ligados durante a demonstração. `Ctrl+C` encerra o túnel e o servidor privado. O endereço temporário muda quando iniciares outra sessão. Quem tiver simultaneamente o endereço e o código poderá entrar enquanto o túnel estiver activo; usa este modo apenas para demonstrações e não guardes dados sensíveis. A aplicação não envia correio para endereços externos.
+
 A palavra-passe inicial das contas de demonstração é `ulan123`.
 
-| Perfil | Endereço |
-|---|---|
-| Aluno | `ana@alunos.ulan.ao` |
-| Professor | `prof.silva@professores.ulan.ao` |
-| Secretaria | `geral@secretaria.ulan.ao` |
-| Direcção | `director@direccao.ulan.ao` |
+| Perfil     | Endereço                         |
+| ---------- | -------------------------------- |
+| Aluno      | `ana@alunos.ulan.ao`             |
+| Professor  | `prof.silva@professores.ulan.ao` |
+| Secretaria | `geral@secretaria.ulan.ao`       |
+| Direcção   | `director@direccao.ulan.ao`      |
 
 A lista demonstrativa `turma-eng1@alunos.ulan.ao` é restrita à Secretaria e aos Professores. A Secretaria e a Direcção podem abrir **Administração** para gerir contas e listas.
 

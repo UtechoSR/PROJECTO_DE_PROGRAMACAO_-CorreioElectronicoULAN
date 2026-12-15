@@ -2,3 +2,14 @@
 .member-edit select{min-width:190px;max-width:260px;padding:6px;font-size:11px}.member-edit button{display:block;padding:5px 0}
 
 .register-link{text-align:center;color:var(--muted);font-size:13px;margin:18px 0 0}.register-link a{color:var(--blue);font-weight:700;text-decoration:none}.address-input{display:flex;align-items:center;margin-top:8px;border:1px solid #dce4ed;border-radius:6px;overflow:hidden}.address-input:focus-within{border-color:#5477a1;box-shadow:0 0 0 3px #1e4b8310}.address-input input{border:0;margin:0;box-shadow:none}.address-input span{padding:0 12px 0 0;color:var(--muted);font-size:13px;white-space:nowrap}
+.login-card{width:min(460px,calc(100% - 32px));margin:54px auto;padding:36px 42px}.login-card .seal{display:flex;width:72px;height:72px;align-items:center;justify-content:center;margin:0 0 22px;padding:0;overflow:visible;border:0;border-radius:0;background:transparent}.login-card .seal img{display:block;width:72px;height:72px;max-width:72px;max-height:72px;flex:none;object-fit:contain;border:0;border-radius:0}.login-card h1{line-height:1.2}.login-card .muted{line-height:1.5}.login-card form{display:grid;gap:2px}.login-card label{width:100%}.login-card label input{width:100%}@media(max-width:520px){.login-card{width:calc(100% - 32px);margin:26px auto;padding:28px 24px}}
+
+/* Autenticação: logótipo limitado e alinhamento uniforme em ecrãs grandes e pequenos. */
+.login-card{width:min(460px,calc(100% - 32px));margin:54px auto;padding:36px 42px}
+.login-card .seal{display:flex;width:72px;height:72px;align-items:center;justify-content:center;margin:0 0 22px;padding:0;overflow:visible;border:0;border-radius:0;background:transparent}
+.login-card .seal img{display:block;width:72px;height:72px;max-width:72px;max-height:72px;flex:none;object-fit:contain;border:0;border-radius:0}
+.login-card h1{line-height:1.2}
+.login-card .muted{line-height:1.5}
+.login-card form{display:grid;gap:2px}
+.login-card label,.login-card label input{width:100%}
+@media(max-width:520px){.login-card{width:calc(100% - 32px);margin:26px auto;padding:28px 24px}}

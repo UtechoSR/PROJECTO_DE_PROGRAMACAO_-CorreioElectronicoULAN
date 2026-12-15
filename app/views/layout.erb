@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><%= h(CorreioSettings::APP_NAME) %></title><link rel="stylesheet" href="/css/ulan.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><%= h(CorreioSettings::APP_NAME) %></title><link rel="stylesheet" href="/css/ulan.css?v=20261215-auth-layout"></head>
 <body><header class="topbar"><a class="brand" href="/mailbox"><img src="/img/logo-ulan.jpeg" alt="ULAN"><span>Correio <b>ULAN</b></span></a>
 <% if current_user %><div class="user-area"><span><strong><%= h(current_user.name) %></strong><small><%= h(current_user.address) %></small></span><form method="post" action="/logout"><%= csrf_field %><button class="quiet">Sair</button></form></div><% end %></header>
 <main class="page"><% if current_user %><nav class="main-nav"><a href="/mailbox">Correio</a><a href="/compose">＋ Nova mensagem</a><% if PermissionService.is_staff?(current_user) %><a href="/admin">Administração</a><% end %></nav><% end %><%= yield %></main>
